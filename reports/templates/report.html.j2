@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — {{ analysis.document_title }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.55; color: #222; background: #fff; }
+    .page { max-width: 900px; margin: 0 auto; padding: 36px 48px; }
+
+    /* Header */
+    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1e3a5f; padding-bottom: 14px; margin-bottom: 20px; }
+    header h1 { font-size: 20px; font-weight: 700; color: #1e3a5f; letter-spacing: 0.3px; }
+    header .meta { font-size: 11px; color: #666; text-align: right; line-height: 1.7; }
+
+    /* Score banner */
+    .score-banner { display: flex; align-items: center; gap: 20px; padding: 14px 18px; border-radius: 5px; margin-bottom: 16px; }
+    .score-strong  { background: #f0f7f0; border-left: 4px solid #2e7d32; }
+    .score-review  { background: #fff8f0; border-left: 4px solid #bf6000; }
+    .score-clarify { background: #fffbf0; border-left: 4px solid #a07800; }
+    .score-risk    { background: #fff0f0; border-left: 4px solid #a50000; }
+    .score-number  { font-size: 2rem; font-weight: 800; min-width: 52px; text-align: center; }
+    .score-strong  .score-number { color: #2e7d32; }
+    .score-review  .score-number { color: #bf6000; }
+    .score-clarify .score-number { color: #a07800; }
+    .score-risk    .score-number { color: #a50000; }
+    .score-label { font-size: 15px; font-weight: 700; color: #1e3a5f; margin-bottom: 3px; }
+    .score-rationale { font-size: 12px; color: #444; }
+
+    /* Doc meta strip */
+    .doc-meta { font-size: 12px; color: #555; padding: 8px 0 16px; border-bottom: 1px solid #e8e8e8; margin-bottom: 20px; }
+    .doc-meta strong { color: #1e3a5f; }
+
+    /* Sections */
+    section { margin-bottom: 28px; }
+    section h2 { font-size: 13px; font-weight: 700; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.7px; border-bottom: 1px solid #dde3ea; padding-bottom: 5px; margin-bottom: 12px; }
+    p.summary-text { line-height: 1.7; color: #333; }
+
+    /* Lists */
+    ul.items { padding-left: 18px; }
+    ul.items li { margin-bottom: 4px; }
+    ul.checklist { list-style: none; padding-left: 0; }
+    ul.checklist li { margin-bottom: 4px; display: flex; align-items: baseline; gap: 6px; }
+    ul.checklist li::before { content: "☐"; font-size: 13px; color: #666; flex-shrink: 0; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+    th { background: #1e3a5f; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    td { padding: 7px 10px; border-bottom: 1px solid #eaecf0; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8f9fb; }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-high          { background: #ffebeb; color: #a50000; border: 1px solid #f5a0a0; }
+    .badge-medium        { background: #fff3e0; color: #bf6000; border: 1px solid #ffcc80; }
+    .badge-low           { background: #f0f7f0; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-present       { background: #f0f7f0; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .badge-missing       { background: #ffebeb; color: #a50000; border: 1px solid #f5a0a0; }
+    .badge-unclear       { background: #fff3e0; color: #bf6000; border: 1px solid #ffcc80; }
+    .badge-not-required  { background: #f5f5f5; color: #555;    border: 1px solid #ccc; }
+    .badge-conditional   { background: #fff3e0; color: #7a5000; border: 1px solid #ffcc80; }
+    .badge-not-specified { background: #f5f5f5; color: #666;    border: 1px solid #ddd; }
+
+    /* Disclaimer */
+    .disclaimer { font-size: 10px; color: #999; border-top: 1px solid #e0e0e0; padding-top: 12px; margin-top: 32px; line-height: 1.6; }
+
+    /* Print */
+    @media print {
+      .page { padding: 16px 20px; }
+      .score-banner, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>{{ app_name }}</h1>
+    <div class="meta">
+      <div>Solicitation Review Report</div>
+      <div>{{ generated_at }}</div>
+      <div>v{{ app_version }}</div>
+    </div>
+  </header>
+
+  {% set score = analysis.review_score.score %}
+  {% if score >= 85 %}{% set sc = "score-strong" %}
+  {% elif score >= 70 %}{% set sc = "score-review" %}
+  {% elif score >= 50 %}{% set sc = "score-clarify" %}
+  {% else %}{% set sc = "score-risk" %}{% endif %}
+
+  <div class="score-banner {{ sc }}">
+    <div class="score-number">{{ score }}</div>
+    <div>
+      <div class="score-label">First-Pass Review Score — {{ analysis.review_score.label }}</div>
+      <div class="score-rationale">{{ analysis.review_score.rationale }}</div>
+    </div>
+  </div>
+
+  <div class="doc-meta">
+    <strong>{{ analysis.document_title }}</strong> &nbsp;·&nbsp;
+    {{ analysis.issuing_organization }} &nbsp;·&nbsp;
+    Text Quality: {{ analysis.raw_text_quality }} &nbsp;·&nbsp;
+    Confidence: {{ analysis.extraction_confidence }}
+  </div>
+
+  <!-- 1. Project Identification -->
+  {% set pid = analysis.project_identification %}
+  <section>
+    <h2>1. Project Identification</h2>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Solicitation Number</td><td>{{ pid.solicitation_number }}</td></tr>
+      <tr><td>Document Type</td><td>{{ pid.project_type }}</td></tr>
+      <tr><td>Project Title</td><td>{{ pid.project_title }}</td></tr>
+      <tr><td>Issuing Organization</td><td>{{ pid.issuing_organization }}</td></tr>
+      <tr><td>Project Location</td><td>{{ pid.project_location }}</td></tr>
+      <tr><td>Estimated Value</td><td>{{ pid.estimated_value }}</td></tr>
+      {% for label, val in contact_rows %}
+      <tr><td>{{ label }}</td><td>{{ val }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <!-- 2. Executive Summary -->
+  <section>
+    <h2>2. Executive Summary</h2>
+    <p class="summary-text">{{ analysis.summary }}</p>
+  </section>
+
+  <!-- 3. Scope of Work -->
+  <section>
+    <h2>3. Scope of Work</h2>
+    {% if analysis.scope %}
+    <ul class="items">
+      {% for item in analysis.scope %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <p>No scope items identified. Plans and specifications may be referenced but not included in this document.</p>
+    {% endif %}
+  </section>
+
+  <!-- 4. Key Dates -->
+  <section>
+    <h2>4. Key Dates and Deadlines</h2>
+    {% if analysis.key_dates %}
+    <table>
+      <tr><th>Date / Time</th><th>Description</th></tr>
+      {% for d in analysis.key_dates %}
+      <tr><td><strong>{{ d.date }}</strong></td><td>{{ d.label }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p>No key dates identified.</p>{% endif %}
+  </section>
+
+  <!-- 5. Submission Requirements -->
+  <section>
+    <h2>5. Submission Requirements</h2>
+    {% if analysis.submission_requirements %}
+    <ul class="items">
+      {% for item in analysis.submission_requirements %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No submission requirements identified.</p>{% endif %}
+  </section>
+
+  <!-- 6. Required Forms -->
+  <section>
+    <h2>6. Required Forms and Documents</h2>
+    {% if analysis.required_forms %}
+    <ul class="items">
+      {% for item in analysis.required_forms %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No required forms identified.</p>{% endif %}
+  </section>
+
+  <!-- Optional: Minimum Qualifications -->
+  {% if analysis.minimum_qualifications %}
+  <section>
+    <h2>Minimum Qualifications</h2>
+    <ul class="items">
+      {% for item in analysis.minimum_qualifications %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <!-- Optional: Evaluation Criteria -->
+  {% if analysis.evaluation_criteria %}
+  <section>
+    <h2>Evaluation Criteria</h2>
+    <ul class="items">
+      {% for item in analysis.evaluation_criteria %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <!-- Optional: Pricing Requirements -->
+  {% if analysis.pricing_requirements %}
+  <section>
+    <h2>Pricing Requirements</h2>
+    <ul class="items">
+      {% for item in analysis.pricing_requirements %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <!-- Optional: Contract Term -->
+  {% if analysis.contract_term %}
+  <section>
+    <h2>Contract Term</h2>
+    <p>{{ analysis.contract_term }}</p>
+  </section>
+  {% endif %}
+
+  <!-- 7. Legal & Compliance -->
+  <section>
+    <h2>Legal, Contractual &amp; Compliance Requirements</h2>
+    {% if analysis.legal_compliance %}
+    <table>
+      <tr><th>Category</th><th>Requirement</th></tr>
+      {% for c in analysis.legal_compliance %}
+      <tr><td><strong>{{ c.category }}</strong></td><td>{{ c.requirement }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p>No legal or compliance requirements identified.</p>{% endif %}
+  </section>
+
+  <!-- 8. Insurance Requirements -->
+  <section>
+    <h2>Insurance Requirements</h2>
+    {% if analysis.insurance_requirements %}
+    <table>
+      <tr><th>Coverage Type</th><th>Required Limit</th><th>Notes</th></tr>
+      {% for ins in analysis.insurance_requirements %}
+      <tr>
+        <td><strong>{{ ins.coverage_type }}</strong></td>
+        <td>{{ ins.required_limit }}</td>
+        <td>{{ ins.notes }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p>No insurance requirements identified.</p>{% endif %}
+  </section>
+
+  <!-- 9. Wage, Labor & Employment -->
+  <section>
+    <h2>Wage, Labor &amp; Employment Requirements</h2>
+    {% if analysis.wage_labor_requirements %}
+    <ul class="items">
+      {% for item in analysis.wage_labor_requirements %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No wage or labor requirements identified.</p>{% endif %}
+  </section>
+
+  <!-- 10. Risks & Ambiguities — sorted by severity in Python before render -->
+  <section>
+    <h2>Risks and Ambiguities</h2>
+    {% if sorted_risks %}
+    <table>
+      <tr><th>Severity</th><th>Category</th><th>Description</th><th>Why It Matters</th></tr>
+      {% for r in sorted_risks %}
+      <tr>
+        <td><span class="badge badge-{{ r.severity | lower }}">{{ r.severity }}</span></td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.why_it_matters }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p>No significant risks or ambiguities identified.</p>{% endif %}
+  </section>
+
+  <!-- 11. Missing Information -->
+  <section>
+    <h2>Missing Information</h2>
+    {% if analysis.missing_information %}
+    <ul class="items">
+      {% for item in analysis.missing_information %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No critical missing information identified.</p>{% endif %}
+  </section>
+
+  <!-- 12. Bidder Action Checklist -->
+  <section>
+    <h2>Bidder Action Checklist</h2>
+    {% if analysis.bidder_action_items %}
+    <ul class="checklist">
+      {% for item in analysis.bidder_action_items %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No action items generated.</p>{% endif %}
+  </section>
+
+  <!-- 13. Compliance Checklist — sorted by status in Python before render -->
+  <section>
+    <h2>Compliance Checklist</h2>
+    {% if sorted_checklist %}
+    <table>
+      <tr><th>Status</th><th>Item</th></tr>
+      {% for c in sorted_checklist %}
+      {% set slug = c.status | lower | replace(" ", "-") %}
+      <tr>
+        <td><span class="badge badge-{{ slug }}">{{ c.status }}</span></td>
+        <td>{{ c.item }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p>No checklist data available.</p>{% endif %}
+  </section>
+
+  <div class="disclaimer">{{ disclaimer }}</div>
+
+</div>
+</body>
+</html>

@@ -14,8 +14,7 @@ Current version: **v1.2.0**
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env
-# Edit .env — set ANTHROPIC_API_KEY=your_key_here
+# Create .env — set ANTHROPIC_API_KEY=your_key_here
 streamlit run app.py
 ```
 
@@ -27,8 +26,8 @@ streamlit run app.py
 
 | Mode | Model | Speed | Cost | Use for |
 |---|---|---|---|---|
-| Fast Review (default) | Claude Haiku | ~15–30 sec | ~$0.005/doc | First-pass review, demos |
-| Deep Review | Claude Sonnet | ~60–90 sec | ~$0.08/doc | Complex legal documents, final review prep |
+| Fast Review (default) | Claude Haiku
+| Deep Review | Claude Sonnet
 
 **Switch modes in the app UI:** The main upload page includes a Fast Review / Deep Review selector. No restart required.
 

@@ -24,8 +24,8 @@ streamlit run app.py
 
 ## Fast Review vs Deep Review
 
-| Mode | Model | Speed | Cost | Use for |
-|---|---|---|---|---|
+| Mode | Model |
+|---|---|
 | Fast Review (default) | Claude Haiku
 | Deep Review | Claude Sonnet
 
@@ -138,40 +138,3 @@ The main app UI includes a mode selector. For a persistent default, set `BIDSCOP
 
 ### Extending the UI
 `app.py` is the rendering layer only. Add UI helpers to `ui/components.py` and import them in `app.py`.
-
----
-
-## Changelog
-
-### v1.2.0 — 2026-04-28
-- **Main-page mode selector** — Fast Review / Deep Review segmented control in the app UI; sidebar removed
-- **Expanded compliance checklist statuses** — added Not Required, Conditional, Not Specified alongside Present / Missing / Unclear
-- **Optional RFP/RFQ report sections** — Minimum Qualifications, Evaluation Criteria, Pricing Requirements, Contract Term appear when extracted
-- **Rebalanced First-Pass Review Score** — no longer over-penalizes absent boilerplate; graduated risk scoring; new critical-item-only checklist penalty
-- **New score labels** — Strong First-Pass Review / Review Needed / Needs Clarification / High Risk / Incomplete
-- **Improved modality preservation** — recommended vs required, may vs must, not required vs not specified
-- **Expanded contact extraction** — phone, fax, title, and portal URL extracted as separate fields
-- **Checklist sort order** — Missing → Unclear → Conditional → Not Specified → Not Required → Present
-
-### v1.1.0 — 2026-04-27
-- **New product direction:** report generator, not dashboard — 7-tab UI replaced with clean result card + downloads
-- **Fixed double extraction bug** — PDF was being extracted twice per analysis run
-- **Switched default model** to Claude Haiku — 3–5× faster, ~20× cheaper
-- **Increased MAX_TOKENS_OUTPUT** from 4096 to 8192 — prevents truncation on complex documents
-- **Expanded schema** — added ProjectIdentification, InsuranceRequirement, wage/labor requirements, required forms, bidder action items
-- **Rewrote system prompt** — removed hardcoded Davis-Bacon, fixed MBE/WBE distinction, added hallucination guard for scope, added why_it_matters field on risks
-- **Renamed** "Bid Readiness Score" → "First-Pass Review Score" throughout
-- **Removed page columns** from all report tables — page refs were unreliably populated
-- **Fixed Jinja2 sort bug** — risks now sorted High → Medium → Low (not alphabetically)
-- **New report sections** — Insurance Requirements, Wage/Labor, Required Forms, Bidder Action Checklist, Project Identification
-- **JSON download** added
-- **Clean neutral CSS** — replaced dark navy sidebar
-
-### v1.0.0 — 2026-04-27
-- Initial MVP: PDF upload, Claude tool-use extraction, Pydantic validation, Streamlit dashboard, Markdown/HTML export
-
----
-
-## Disclaimer
-
-BidScope AI is a human-in-the-loop first-pass review tool. It does not provide legal advice and does not make bid or no-bid decisions. All findings require review by qualified professionals.

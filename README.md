@@ -2,8 +2,6 @@
 
 AI-assisted solicitation document review. Upload a public bid document (ITB, RFP, RFQ, or similar) and download a structured report covering scope, dates, legal requirements, insurance, risks, and a bidder action checklist.
 
-BidScope AI is a **report generator**, not a dashboard. The report is the product.
-
 Current version: **v1.2.0**
 
 ---
